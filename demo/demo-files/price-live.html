@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>قیمت لحظه‌ای ارز و طلا</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+
+<style>@font-face{font-family:"B Zar";src:local("B Zar"),local("BZar"),url("../../fonts/BZar.ttf")}@font-face{font-family:"B Titr";src:local("B Titr"),local("BTitr"),url("../../fonts/BTitr.ttf")}
+:root{--bg:#f4f6fb;--card:#fff;--ink:#16202e;--mute:#6b7788;--line:#e6eaf2;--up:#0f9d58;--down:#d93025;--acc:#2a6df4}
+@media (prefers-color-scheme:dark){:root{--bg:#0e131b;--card:#161d28;--ink:#eef2f8;--mute:#93a0b4;--line:#242e3d;--up:#34d399;--down:#f87171;--acc:#6b9bff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'B Zar',Tahoma,'DejaVu Sans',sans-serif;padding:16px 16px 40px;max-width:640px;margin-inline:auto}
+header{display:flex;align-items:center;justify-content:space-between;margin:4px 0 14px}
+h1{font-size:20px;margin:0;font-weight:800}
+.live{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--up);animation:p 1.6s infinite}
+.off .dot{background:var(--down);animation:none}
+@keyframes p{0%{box-shadow:0 0 0 0 rgba(15,157,88,.5)}100%{box-shadow:0 0 0 9px rgba(15,157,88,0)}}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:0 0 14px;overflow:hidden}
+section h2{font-size:14px;margin:0;padding:12px 16px;color:var(--mute);font-weight:600;border-bottom:1px solid var(--line)}
+.row{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.nm{font-weight:600}
+.pr{text-align:left;direction:ltr}
+.pr b{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+.pr small{display:block;font-size:12px;margin-top:2px}
+.up{color:var(--up)}.down{color:var(--down)}.flat{color:var(--mute)}
+.flash{animation:f 1.2s}
+@keyframes f{0%{background:rgba(42,109,244,.18)}100%{background:transparent}}
+.foot{font-size:12px;color:var(--mute);line-height:1.9;text-align:center;margin-top:8px}
+.foot a{color:var(--acc);text-decoration:none}
+.err{background:var(--card);border:1px solid var(--down);border-radius:12px;padding:14px;text-align:center;margin-bottom:14px;display:none}
+</style>
+</head>
+<body>
+<header><h1>💰 قیمت لحظه‌ای</h1><div class="live" id="live"><span class="dot"></span><span id="when">در حال دریافت…</span></div></header>
+<div class="err" id="err">دریافت قیمت‌ها ناموفق بود. دوباره تلاش می‌کنم…</div>
+<div id="app"></div>
+<div class="foot">به‌روزرسانی خودکار هر ۵ ثانیه (دمو) • قیمت‌ها تقریبی‌اند (منبع: tgju)<br>
+<a href="https://www.tgju.org" target="_blank" rel="noopener">tgju.org</a> • <a href="https://alanchand.com" target="_blank" rel="noopener">alanchand.com</a></div>
+<script>
+// دموی ثابت: به‌جای Worker واقعی، قیمت‌های نمونه‌ی متغیر می‌سازد
+(function(){var p={USD_IRR_FREE:258465,EUR_IRR_FREE:300120,USDT_IRR:258000,GOLD_18K_IRR:9500000,GOLD_24K_IRR:12670000,COIN_EMAMI_IRR:90000000,COIN_BAHAR_IRR:86000000,XAU_USD:4200,BTC_USD:91000},prev={};
+var G=[['💵 ارز',[['USD_IRR_FREE','دلار'],['EUR_IRR_FREE','یورو'],['USDT_IRR','تتر']]],['🥇 طلا',[['GOLD_18K_IRR','طلای ۱۸ عیار (گرم)'],['GOLD_24K_IRR','طلای ۲۴ عیار (گرم)'],['XAU_USD','انس جهانی طلا']]],['🪙 سکه',[['COIN_EMAMI_IRR','سکه امامی'],['COIN_BAHAR_IRR','سکه بهار آزادی']]],['₿ رمزارز',[['BTC_USD','بیت‌کوین']]]];
+window.fetch=function(){Object.keys(p).forEach(function(k){prev[k]=p[k];p[k]=p[k]*(1+(Math.random()-.5)*0.004);});
+return Promise.resolve({ok:true,json:function(){return{updated:Date.now(),cached:false,prev:prev,groups:G.map(function(g){return{title:g[0],items:g[1].map(function(i){return{sym:i[0],name:i[1],price:p[i[0]],usd:/_USD$/.test(i[0])};})};})};}});};})();
+</script>
+<script>
+(function(){
+  try{ if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();} }catch(e){}
+  var fa=new Intl.NumberFormat('fa-IR');
+  var last={};
+  function fmt(n){return fa.format(Math.round(n));}
+  function render(d){
+    var app=document.getElementById('app'),html='';
+    d.groups.forEach(function(g){
+      html+='<section><h2>'+g.title+'</h2>';
+      g.items.forEach(function(it){
+        var pv=d.prev&&d.prev[it.sym],diff=pv?it.price-pv:0,cls=diff>0?'up':diff<0?'down':'flat';
+        var pct=pv?Math.abs(diff/pv*100).toFixed(1):'';
+        var sub=diff?('<small class="'+cls+'">'+(diff>0?'▲ ':'▼ ')+fmt(Math.abs(diff))+' ('+fa.format(pct)+'٪)</small>'):'';
+        var changed=last[it.sym]!==undefined&&last[it.sym]!==it.price;
+        html+='<div class="row'+(changed?' flash':'')+'"><span class="nm">'+it.name+'</span><span class="pr"><b>'+(it.usd?'$':'')+fmt(it.price)+'</b> <span class="flat">'+(it.usd?'':'تومان')+'</span>'+sub+'</span></div>';
+        last[it.sym]=it.price;
+      });
+      html+='</section>';
+    });
+    app.innerHTML=html;
+    var t=d.updated?new Date(d.updated).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Tehran'}):'';
+    document.getElementById('when').textContent=(d.cached?'آخرین قیمت ذخیره‌شده':'زنده')+(t?' • داده: '+t:'');
+  }
+  function load(){
+    fetch('/api/prices',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){
+      document.getElementById('err').style.display='none';document.getElementById('live').className='live';render(d);
+    }).catch(function(){document.getElementById('err').style.display='block';document.getElementById('live').className='live off';});
+  }
+  load();setInterval(load,5000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)load();});
+})();
+</script>
+</body>
+</html>
+
+<style>b,strong,h1,h2,h3,.head b{font-family:'B Titr','B Zar',Tahoma,'DejaVu Sans',sans-serif}</style>

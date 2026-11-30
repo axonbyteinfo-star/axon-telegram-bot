@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>دموی تعاملی ربات آکسون</title>
+<style>@font-face{font-family:"B Zar";src:local("B Zar"),local("BZar"),url("../../fonts/BZar.ttf")}@font-face{font-family:"B Titr";src:local("B Titr"),local("BTitr"),url("../../fonts/BTitr.ttf")}
+:root{--bg:#0e1621;--head:#17212b;--bot:#182533;--me:#2b5278;--ink:#e8eef5;--mute:#7f91a4;--btn:#2b3d52;--btnh:#35506b;--acc:#6ab3f3}
+*{box-sizing:border-box}
+body{margin:0;background:#0b1118;font-family:'B Zar',Tahoma,'DejaVu Sans',sans-serif;color:var(--ink);display:flex;justify-content:center;padding:16px}
+.phone{width:410px;max-width:100%;background:var(--bg);border-radius:22px;overflow:hidden;border:1px solid #223;display:flex;flex-direction:column;height:760px}
+.static .phone{height:auto}
+.head{background:var(--head);padding:12px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #0a121a}
+.ava{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#4facfe,#00c6a7);display:flex;align-items:center;justify-content:center;font-weight:700}
+.head b{display:block;font-size:15px}.head small{color:var(--mute);font-size:12px}
+#chat{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:8px}
+.static #chat{overflow:visible}
+.m{max-width:88%;padding:9px 12px;border-radius:14px;line-height:1.9;font-size:14px;white-space:pre-wrap;word-break:break-word}
+.bot{background:var(--bot);align-self:flex-start;border-bottom-left-radius:4px}
+.me{background:var(--me);align-self:flex-end;border-bottom-right-radius:4px}
+.m b{font-weight:700}.m a{color:var(--acc);text-decoration:none}.m i{color:#cfd8e3}.m code{background:#0e1621;padding:1px 6px;border-radius:4px;font-family:monospace}
+.kb{display:flex;flex-direction:column;gap:5px;align-self:flex-start;width:88%}
+.kb .r{display:flex;gap:5px}
+.kb button{flex:1;background:var(--btn);color:var(--ink);border:0;border-radius:9px;padding:9px 6px;font:inherit;font-size:13px;cursor:pointer}
+.kb button:hover{background:var(--btnh)}
+.audio{display:flex;align-items:center;gap:10px;background:var(--bot);align-self:flex-start;border-radius:14px;padding:9px 12px;font-size:13px;max-width:88%}
+.audio .p{width:34px;height:34px;border-radius:50%;background:var(--acc);color:#0b1118;display:flex;align-items:center;justify-content:center}
+.audio .bar{height:4px;background:#2b3d52;border-radius:2px;width:110px;position:relative}.audio .bar i{position:absolute;inset:0 60% 0 0;background:var(--acc);border-radius:2px}
+.foot{display:flex;gap:8px;padding:10px;background:var(--head)}
+.static .foot{display:none}
+.foot input{flex:1;background:#0e1621;border:1px solid #223;border-radius:20px;color:var(--ink);padding:10px 14px;font:inherit;font-size:14px;outline:none}
+.foot button{background:var(--acc);border:0;border-radius:50%;width:40px;height:40px;font-size:16px;cursor:pointer}
+.hint{font-size:12px;color:var(--mute);text-align:center;padding:4px 10px 8px}
+.static .hint{display:none}
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+  <div class="head"><div class="ava">آ</div><div><b>ربات آکسون</b><small>bot • @Axon_byte</small></div></div>
+  <div id="chat"></div>
+  <div class="hint" id="hint">این یک شبیه‌سازی است (بدون اتصال به ربات واقعی). رمز نمونه: <code>demo</code></div>
+  <form class="foot" id="f"><input id="t" autocomplete="off" placeholder="پیام بنویس…"><button type="submit">➤</button></form>
+</div>
+<script>
+(function(){
+var chat=document.getElementById('chat'),state={mode:'gate',fails:0,pr:{usd:258465,gold:9500000,coin:90000000},prev:{usd:0,gold:0,coin:0},live:false};
+function fa(n){return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'٬').replace(/\d/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'[d];});}
+function scroll(){chat.scrollTop=chat.scrollHeight;}
+function me(t){var d=document.createElement('div');d.className='m me';d.textContent=t;chat.appendChild(d);scroll();}
+function bot(html,kb){var d=document.createElement('div');d.className='m bot';d.innerHTML=html;chat.appendChild(d);
+  if(kb){var k=document.createElement('div');k.className='kb';kb.forEach(function(row){var r=document.createElement('div');r.className='r';row.forEach(function(b){var e=document.createElement('button');e.textContent=b[0];e.onclick=function(){act(b[1],b[0]);};r.appendChild(e);});k.appendChild(r);});chat.appendChild(k);}scroll();}
+function audio(t){var d=document.createElement('div');d.className='audio';d.innerHTML='<span class="p">▶</span><span>'+t+'</span><span class="bar"><i></i></span>';chat.appendChild(d);scroll();}
+var MAIN=[['📰 اخبار و آموزش','content'],['🔎 جستجوی خبر','news']],
+ MENU=[[['📰 اخبار و آموزش','content'],['🔎 جستجوی خبر','news']],[['💰 قیمت ارز و طلا','price']],[['⭐️ موضوع‌های من','topics'],['😄 سرگرمی','fun']],[['🌅 پیام‌های روزانه','daily'],['📖 قرآن','quran']],[['🤲 دعا','dua'],['📣 کانال من','chan']],[['📊 کانال هوشمند','cai'],['ℹ️ راهنما','help']],[['👨‍💻 تیم اجرایی','team'],['👥 مدیریت','admin']]];
+function arrow(k){var d=state.pr[k]-state.prev[k];if(!state.prev[k]||!d)return '';var p=Math.abs(d)/state.prev[k]*100;return ' '+(d>0?'🟢▲':'🔴▼')+fa(Math.abs(d))+' ('+p.toFixed(1).replace('.','٫').replace(/\d/g,function(x){return '۰۱۲۳۴۵۶۷۸۹'[x];})+'٪)';}
+function priceMsg(){
+  bot('💰 <b>قیمت لحظه‌ای بازار</b>\n\n┈┈┈┈┈┈┈┈┈┈┈┈┈┈\n🕐 داده‌ی منبع: ۱۷:۳۰\n\n<b>💵 ارز</b>\n▫️ دلار: <b>'+fa(state.pr.usd)+'</b> تومان'+arrow('usd')+'\n▫️ یورو: <b>'+fa(300120)+'</b> تومان\n▫️ تتر: <b>'+fa(258000)+'</b> تومان\n┈┈┈┈┈┈┈┈┈┈┈┈┈┈\n<b>🥇 طلا</b>\n▫️ طلای ۱۸ عیار (گرم): <b>'+fa(state.pr.gold)+'</b> تومان'+arrow('gold')+'\n▫️ انس جهانی طلا: <b>$'+fa(4200)+'</b>\n┈┈┈┈┈┈┈┈┈┈┈┈┈┈\n<b>🪙 سکه</b>\n▫️ سکه امامی: <b>'+fa(state.pr.coin)+'</b> تومان'+arrow('coin')+'\n\nℹ️ قیمت‌ها تقریبی‌اند (منبع: tgju).',
+   [[['🔄 تازه‌سازی','price'],[state.live?'⏹ توقف خودکار':'🔴 به‌روزرسانی خودکار',state.live?'pstop':'plive']],[['🌐 صفحه‌ی زنده (خودکار)','plink']],[['📣 ارسال به کانالم','pch'],['📌 ارسال زنده به کانال','pch']],[['🏠 منوی اصلی','main']]]);}
+function wiggle(){['usd','gold','coin'].forEach(function(k){state.prev[k]=state.pr[k];state.pr[k]=Math.round(state.pr[k]*(1+(Math.random()-.45)*0.006));});}
+var NEWS='🔎 <b>هوش مصنوعی در آموزش</b>\n\nپوشش خبری این هفته نشان می‌دهد ابزارهای هوش مصنوعی بیشتر برای تمرین شخصی‌سازی‌شده و تصحیح خودکار تمرین‌ها به کار می‌روند. چند رسانه نگرانی درباره‌ی وابستگی دانش‌آموزان را هم گزارش کرده‌اند.\n\n🧭 <b>دیدگاه‌ها</b>\n\n• <b>فرصت‌ها</b> (ایسنا، دیجیاتو)\nتأکید بر یادگیری شخصی‌سازی‌شده و صرفه‌جویی در وقت معلم.\n\n• <b>نگرانی‌ها</b> (BBC فارسی)\nتأکید بر دقت پاسخ‌ها و وابستگی دانش‌آموزان.\n\n❓ <b>نامشخص</b>\nاثر بلندمدت بر نمره‌ها هنوز گزارش نشده است.\n\n🔗 <b>منابع</b>\n۱. <a href="#">ایسنا</a> — هوش مصنوعی وارد کلاس‌ها می‌شود\n۲. <a href="#">دیجیاتو</a> — دستیارهای آموزشی جدید\n۳. <a href="#">BBC فارسی</a> — نگرانی‌ها از ChatGPT در مدرسه\n\n@Axon_byte';
+var WK='📅 <b>گزارش هفتگی @mychannel</b>\n\n📊 <b>آمار ۷ روز اخیر</b>\n• پست: ۱۴ (هفته‌ی قبل ۹)\n• میانگین بازدید هر پست: ۱٬۲۴۰ (هفته‌ی قبل ۹۸۰)\n• روزهای فعال: ۶ از ۷\n• بهترین ساعت پست (به وقت ایران): ۲۱:۰۰\n\n🏆 <b>پربازدیدترین‌ها</b>\n• ۳٬۱۰۰ بازدید — معرفی ابزار جدید هوش مصنوعی\n\n🧠 <b>تحلیل هفته</b>\nانتشار منظم‌تر شده و پست‌های آموزشی بازدید بیشتری گرفته‌اند.\n\n⚠️ <b>کمبودها</b>\n• پست ویدیویی کم است.\n\n🗓 <b>پیشنهاد برنامه‌ی هفته‌ی بعد</b>\n• شنبه: خبر مهم فناوری\n• یکشنبه: آموزش کوتاه برنامه‌نویسی';
+var ADMIN='👥 <b>پنل مدیریت</b> (۳ کاربر)\n\n۱. علی — <code>12345678</code>\n    سقف روزانه: ۱۵ • رمز ثابت • کانال: @alichannel\n\n۲. سارا — <code>87654321</code>\n    سقف روزانه: ۱۰ • رمز یک‌بارمصرف\n\n📈 <b>آمار امروز</b>: ۳ کاربر • ۴۷ فعالیت\n🗄 ذخیره‌سازی: D1';
+var QURAN='📖 <b>سوره فاتحه</b> — آیه ۱–۳\n\n<b>۱.</b> بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\n<i>به نام خداوند بخشنده‌ی مهربان</i>\n\n<b>۲.</b> الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ\n<i>ستایش مخصوص خداوند، پروردگار جهانیان است</i>';
+function act(id,label){
+  if(label)me(label.replace(/^[^\s]+\s/,function(m){return m;}));
+  switch(id){
+   case 'main':bot('🏠 <b>منوی اصلی</b>\n\nیک بخش را انتخاب کن:',MENU);break;
+   case 'price':wiggle();priceMsg();break;
+   case 'plive':state.live=true;bot('🔴 این پیام تا ۶ ساعت خودکار با تغییر قیمت به‌روز می‌شود.');priceMsg();break;
+   case 'pstop':state.live=false;priceMsg();break;
+   case 'plink':bot('🌐 صفحه‌ی زنده باز شد: <a href="price-live.html" target="_blank">price-live.html</a>');break;
+   case 'pch':bot('✅ در کانال منتشر شد.');break;
+   case 'news':state.mode='topic';bot('🔎 موضوع را بنویس. مثال: «قیمت دلار» یا «هوش مصنوعی در آموزش»');break;
+   case 'cai':bot('📊 <b>کانال هوشمند</b> — @mychannel\n\nتحلیل کانال: ✅ انجام شده (۵۰ پست)\nارسال روزانه: ⏰ ساعت ۹\nگزارش هفتگی خودکار: روشن',[[['🔍 تحلیل پست‌های کانال','can']],[['✍️ یک پست جدید','cgen'],['⏰ ارسال روزانه','main']],[['📅 گزارش هفتگی','wk']],[['🏠 منوی اصلی','main']]]);break;
+   case 'can':bot('✅ ۵۰ پست آخر بررسی شد.\n<b>موضوع‌ها:</b> هوش مصنوعی، برنامه‌نویسی، امنیت\n<b>لحن:</b> دوستانه و آموزشی');break;
+   case 'cgen':bot('✍️ <b>پیش‌نویس پست</b>\n\n🤖 ابزار تازه‌ای برای نوشتن کد معرفی شد…\n\n@Axon_byte',[[['✅ ارسال به کانالم','pch'],['❌ رد','main']]]);break;
+   case 'wk':bot('در حال ساختن گزارش هفتگی… 📅');setTimeout(function(){bot(WK,[[['📊 کانال هوشمند','cai']]]);},500);break;
+   case 'quran':bot(QURAN,[[['🔊 صوت','qa'],['⏭ بعدی','quran']],[['📖 قرآن','main']]]);audio('🕌 فاتحه — آیه ۱ (عربی)');audio('🇮🇷 فاتحه — آیه ۱ (ترجمه‌ی فارسی)');break;
+   case 'qa':audio('🕌 فاتحه — آیه ۲ (عربی)');audio('🇮🇷 فاتحه — آیه ۲ (ترجمه‌ی فارسی)');break;
+   case 'admin':bot(ADMIN,[[['🔄 تازه‌سازی','admin'],['🏠 منوی اصلی','main']]]);break;
+   case 'help':bot('ℹ️ <b>راهنما</b>\n\nیک موضوع را انتخاب کن تا مرحله‌به‌مرحله توضیح بدهم.',[[['💰 قیمت ارز و طلا','price'],['🔎 جستجوی خبر','news']],[['🏠 منوی اصلی','main']]]);break;
+   default:bot('این بخش در دموی ساده فعال نیست. در ربات واقعی کار می‌کند.',[[['🏠 منوی اصلی','main']]]);
+  }
+}
+document.getElementById('f').onsubmit=function(e){e.preventDefault();var i=document.getElementById('t'),v=i.value.trim();if(!v)return;i.value='';me(v);
+  if(state.mode==='gate'){if(v==='demo'){state.mode='main';bot('✅ خوش آمدی!');act('main');}else{state.fails++;bot('❌ رمز درست نیست. ('+state.fails+' از ۵)');}return;}
+  if(state.mode==='topic'){state.mode='main';bot('در حال جستجوی «'+v.replace(/</g,'')+'» در منابع مختلف… ⏳');setTimeout(function(){bot(NEWS,[[['⭐️ ذخیره‌ی موضوع','main'],['🔎 موضوع دیگر','news']],[['🏠 منوی اصلی','main']]]);},500);return;}
+  if(/^\/price/.test(v)){act('price');return;}
+  bot('از دکمه‌های منو استفاده کن.',[[['🏠 منوی اصلی','main']]]);};
+// حالت ثابت برای ساخت تصاویر طراحی: chat-demo.html#static-NAME
+var h=location.hash.replace('#','');
+if(h.indexOf('static-')===0){document.body.className='static';state.mode='main';var n=h.slice(7);
+  if(n==='login'){state.mode='gate';bot('🔐 برای استفاده از ربات، رمز دسترسی را همین‌جا بفرست.');me('abc123');bot('❌ رمز درست نیست. (1 از ۵)');me('••••••••');bot('✅ خوش آمدی! رمزت پاک شد تا کسی نبیند.\n\n🏠 <b>منوی اصلی</b>\n\nیک بخش را انتخاب کن:');}
+  else if(n==='homepage'){act('main');}
+  else if(n==='price'){wiggle();priceMsg();wiggle();state.live=true;priceMsg();chat.removeChild(chat.children[chat.children.length-2]);chat.removeChild(chat.children[chat.children.length-2]);}
+  else if(n==='news'){me('هوش مصنوعی در آموزش');bot(NEWS,[[['⭐️ ذخیره‌ی موضوع','main'],['🔎 موضوع دیگر','news']],[['🏠 منوی اصلی','main']]]);}
+  else if(n==='cai'){act('cai');act('wk');}
+  else if(n==='quran'){act('quran');}
+  else if(n==='dashboard'){act('admin');}
+}else{bot('🔐 برای استفاده از ربات، رمز دسترسی را همین‌جا بفرست.');}
+})();
+</script>
+</body>
+</html>
+
+<style>b,strong,h1,h2,h3,.head b{font-family:'B Titr','B Zar',Tahoma,'DejaVu Sans',sans-serif}</style>
