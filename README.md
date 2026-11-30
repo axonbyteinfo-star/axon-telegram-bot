@@ -45,7 +45,7 @@ JavaScript، Cloudflare Workers (+ Cron)، Workers KV، D1، Telegram Bot API، 
 اجرای واقعی ربات (اختیاری): `src/source-code/worker.js` را در Cloudflare Worker بگذار و `BOT_TOKEN`، `GEMINI_KEYS` و رمزها را فقط در بخش Secrets بساز. هیچ کلیدی در این مخزن نیست.
 
 ## ۱۰. لینک دمو
-**[لینک GitHub Pages را اینجا بگذار]**
+**[https://axonbyteinfo-star.github.io/axon-telegram-bot/]**
 
 ## ساختار مخزن
 ```
